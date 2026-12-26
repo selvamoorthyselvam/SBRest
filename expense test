@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice expense demo</title>
+<style>
+:root{--bg:#f4f1ff;--card:#fff;--fg:#1e1b4b;--sec:#6b7280;--bd:#e7e3fb;--g1:#6d28d9;--g2:#ec4899;--in:#059669;--out:#e11d48;--chip:#ede9fe;--chipfg:#5b21b6;--shadow:0 6px 20px rgba(76,29,149,.12)}
+@media (prefers-color-scheme:dark){:root{--bg:#120f24;--card:#1d1a35;--fg:#f1efff;--sec:#a09cc4;--bd:#2d2950;--chip:#2b2552;--chipfg:#c4b5fd;--in:#34d399;--out:#fb7185;--shadow:0 6px 20px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 12px}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.phone{position:relative;width:100%;max-width:390px;height:780px;background:var(--bg);border:3px solid var(--bd);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.screen{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:16px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+h2{font-size:16px;font-weight:600;margin:0}
+.sub{color:var(--sec);font-size:13px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:700;font-size:18px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{border-radius:24px;padding:20px;color:#fff;background:linear-gradient(135deg,#6d28d9,#db2777 70%,#f97316);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero .lbl{font-size:13px;opacity:.85}.hero .big{font-size:38px;font-weight:700;margin:2px 0 12px;letter-spacing:-.5px}
+.hero.flash{animation:flash .7s}
+@keyframes flash{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+.share{display:flex;height:8px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.25)}
+.share i{display:block;height:100%;transition:width .5s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.car{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.fc{flex:none;width:150px;border-radius:20px;padding:14px;color:#fff;text-align:left;scroll-snap-align:start;box-shadow:var(--shadow);transition:transform .15s}
+.fc:hover{transform:translateY(-3px)}.fc:active{transform:scale(.97)}
+.fc .av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:10px}
+.fc .nm{font-size:13px;opacity:.9}.fc .bl{font-size:22px;font-weight:700;margin:2px 0 8px}
+.fc .bar{height:5px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}.fc .bar i{display:block;height:100%;background:#fff;border-radius:4px}
+.fc small{display:block;font-size:11px;opacity:.9;margin-top:6px}
+.fc.add{background:var(--card);color:var(--chipfg);border:2px dashed var(--bd);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;box-shadow:none;font-size:13px;text-align:center}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.chat{display:flex;flex-direction:column;gap:8px}
+.bub{max-width:86%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.4;white-space:pre-line}
+.bub.u{align-self:flex-end;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));border-bottom-right-radius:6px}
+.bub.a{align-self:flex-start;background:var(--card);border:1px solid var(--bd);border-bottom-left-radius:6px;box-shadow:var(--shadow)}
+.bub.new{animation:rise .35s ease-out}
+@keyframes rise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--chip);color:var(--chipfg);border-radius:20px;padding:7px 13px;font-size:13px;font-weight:500;white-space:nowrap;transition:transform .12s}
+.chip:active{transform:scale(.94)}
+.chip.c{color:#fff}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:16px}
+.tx+.tx{margin-top:8px}
+.ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.ico.i{background:rgba(5,150,105,.14);color:var(--in)}.ico.o{background:rgba(225,29,72,.13);color:var(--out)}
+.tx .t{flex:1;min-width:0;font-size:14px;font-weight:500}.tx .t small{display:flex;align-items:center;gap:6px;font-weight:400;color:var(--sec);font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.in{color:var(--in)}.out{color:var(--out)}
+.empty{text-align:center;padding:26px 16px;background:var(--card);border:2px dashed var(--bd);border-radius:24px}
+.empty b{display:block;font-size:17px;margin-bottom:4px}
+.dock{background:var(--card);border-top:1px solid var(--bd)}
+.sugg{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 0;scrollbar-width:none}
+.sugg::-webkit-scrollbar{display:none}
+.bar2{display:flex;gap:8px;padding:10px 12px;align-items:center}
+.bar2 input{flex:1;min-width:0;padding:12px 14px;border-radius:16px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font:inherit;font-size:14px;outline:none}
+.bar2 input:focus{border-color:var(--g1);box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+.send{width:42px;height:42px;border-radius:50%;background:var(--chip);color:var(--chipfg);display:flex;align-items:center;justify-content:center;flex:none}
+.mic{width:54px;height:54px;border-radius:50%;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 16px rgba(219,39,119,.4);transition:transform .12s}
+.mic:active{transform:scale(.92)}
+.nav{display:flex;border-top:1px solid var(--bd)}
+.nav button{flex:1;padding:10px 0 12px;font-size:12px;color:var(--sec);display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button.a{color:var(--g1);font-weight:600}
+.nav .pill{width:44px;height:3px;border-radius:2px;background:transparent}.nav .a .pill{background:linear-gradient(90deg,var(--g1),var(--g2))}
+.listen{position:absolute;inset:0;background:rgba(18,15,36,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;z-index:5;text-align:center;padding:24px}
+.listen.on{display:flex}
+.orb{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:center;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(236,72,153,.6)}100%{box-shadow:0 0 0 42px rgba(236,72,153,0)}}
+.wave{display:flex;gap:5px;align-items:center;height:36px}
+.wave i{width:5px;border-radius:3px;background:#f9a8d4;animation:w 1s infinite ease-in-out}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}.wave i:nth-child(5){animation-delay:.6s}
+@keyframes w{0%,100%{height:8px}50%{height:34px}}
+.lt{font-size:18px;min-height:48px;max-width:300px}
+.sheetbg{position:absolute;inset:0;background:rgba(18,15,36,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:3}
+.sheetbg.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:86%;background:var(--bg);border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1);z-index:4;overflow-y:auto;scrollbar-width:none}
+.sheet.on{transform:none}
+.sh-head{padding:22px 20px 18px;color:#fff;border-radius:28px 28px 0 0}
+.sh-head .big{font-size:36px;font-weight:700}
+.sh-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px}
+.stat b{font-size:18px}
+.toast{position:absolute;left:50%;bottom:150px;transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:6;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.donut{display:flex;justify-content:center}
+.donut circle.seg{cursor:pointer;transition:stroke-width .15s}.donut circle.seg:hover{stroke-width:22}
+.acc{background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+.acc>button{width:100%;display:flex;align-items:center;gap:12px;padding:14px;text-align:left}
+.acc .av{width:36px;height:36px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.acc .body{padding:0 14px 14px}
+.side{width:100%;max-width:340px}
+.side h2{font-size:18px;margin-bottom:4px}
+.side p{color:var(--sec);font-size:14px;margin:0 0 12px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps button{width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:center;transition:transform .12s}
+.steps button:hover{transform:translateX(3px)}
+.steps .n{width:24px;height:24px;border-radius:50%;background:var(--chip);color:var(--chipfg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none}
+.steps .done .n{background:var(--in);color:#fff}
+.steps small{display:block;color:var(--sec);font-size:11px}
+.reset{margin-top:14px;border:1px solid var(--bd);border-radius:12px;padding:8px 14px;font-size:13px;background:var(--card)}
+</style></head><body>
+<div class="wrap">
+<div class="phone" id="phone">
+  <div class="screen" id="screen"></div>
+  <div class="dock">
+    <div class="sugg" id="sugg"></div>
+    <div class="bar2">
+      <input id="inp" placeholder="Say or type: credit salary 50000" autocomplete="off">
+      <button class="send" id="send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+      <button class="mic" id="mic" aria-label="Speak"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <div class="nav"><button id="t0" class="a"><span class="pill"></span>Home</button><button id="t1"><span class="pill"></span>Flows</button></div>
+  </div>
+  <div class="sheetbg" id="sheetbg"></div><div class="sheet" id="sheet"></div>
+  <div class="listen" id="listen"><div class="orb"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><div class="lt" id="lt">Listening...</div><button class="chip" id="lstop">Cancel</button></div>
+  <div class="toast" id="toast"></div>
+</div>
+<aside class="side"><h2>Try it</h2><p>Type, tap the mic (Chrome or Edge), or run these in order. Steps turn green when done.</p>
+<ul class="steps" id="steps"></ul><button class="reset" id="reset">Reset demo</button></aside>
+</div>
+<script>
+//LOGIC_START
+const state={flows:[],txns:[],pending:null,message:null,heard:null,openId:null,tab:0,nid:1,expanded:{}};
+const fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(n);
+const bal=id=>state.txns.filter(t=>t.flowId===id).reduce((a,t)=>a+(t.income?t.amount:-t.amount),0);
+const sum=(id,inc)=>state.txns.filter(t=>t.flowId===id&&t.income===inc).reduce((a,t)=>a+t.amount,0);
+const INC=new Set(["credit","credited","received","receive","got","deposit","deposited","income","earned","add","added","send","sent","gave","give"]);
+const EXP=new Set(["expense","expenses","spent","spend","spending","paid","pay","bought","buy","debit","debits","debited","cost","deduct","deducts","deducted","detect","detected","reduce","reduced","minus","subtract","subtracted","less","withdraw","withdrew"]);
+const BAL=new Set(["balance","remaining","left","total","overall"]);
+const FILL=new Set(["rupees","rupee","rs","inr","dollars","dollar","the","of","from","to","a","an","for","my","on","in","flow","amount","and","is","me","show","what","whats","how","much","do","i","have","please"]);
+const AR=/\d[\d,]*(?:\.\d+)?/;
+const UNITS={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+const TENS={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const SCALE={thousand:1000,lakh:100000,lakhs:100000,million:1000000};
+const isNum=w=>w in UNITS||w in TENS||w in SCALE||w==="hundred";
+function spokenAmount(tokens){
+  let i=0;while(i<tokens.length&&!isNum(tokens[i]))i++;
+  if(i===tokens.length)return null;
+  let j=i,total=0,cur=0;
+  while(j<tokens.length&&(isNum(tokens[j])||(tokens[j]==="and"&&j+1<tokens.length&&isNum(tokens[j+1])))){
+    const w=tokens[j];
+    if(w in UNITS)cur+=UNITS[w];else if(w in TENS)cur+=TENS[w];
+    else if(w==="hundred")cur=(cur||1)*100;
+    else if(w in SCALE){total+=(cur||1)*SCALE[w];cur=0}
+    j++;
+  }
+  return [total+cur,tokens.slice(0,i).concat(tokens.slice(j))];
+}
+function parse(raw){
+  const t=raw.toLowerCase().trim();
+  const m=t.match(AR);let amt=m?parseFloat(m[0].replace(/,/g,"")):null;
+  let tokens=t.replace(new RegExp(AR,"g")," ").split(/[^a-z]+/).filter(Boolean);
+  if(amt===null){const s=spokenAmount(tokens);if(s){amt=s[0];tokens=s[1]}}
+  if(amt===null&&(tokens.some(x=>BAL.has(x))||t.includes("how much"))){
+    const n=tokens.filter(x=>!BAL.has(x)&&!FILL.has(x)).join(" ");
+    return {k:"balance",name:n||null};
+  }
+  if(!amt||amt<=0)return {k:"unknown",reason:"Couldn't catch an amount. Try: credit salary 50000"};
+  if(tokens.some(x=>EXP.has(x))){
+    const fi=tokens.indexOf("from");
+    const before=fi>=0?tokens.slice(0,fi):tokens;
+    const after=fi>=0?tokens.slice(fi+1):[];
+    const note=before.filter(x=>!EXP.has(x)&&!FILL.has(x)&&!BAL.has(x)).join(" ");
+    const flow=after.filter(x=>!FILL.has(x)&&!BAL.has(x)).join(" ");
+    return {k:"expense",amount:amt,note,flow:flow||null};
+  }
+  const nw=tokens.filter(x=>!INC.has(x)&&!FILL.has(x)&&!BAL.has(x));
+  if(!nw.length)return {k:"unknown",reason:"Say which flow, for example: credit salary 50000"};
+  return {k:"income",name:nw.map(w=>w[0].toUpperCase()+w.slice(1)).join(" "),amount:amt};
+}
+const findFlow=n=>state.flows.find(f=>f.name.toLowerCase()===n.toLowerCase())||state.flows.find(f=>f.name.toLowerCase().includes(n.toLowerCase()))||state.flows.find(f=>n.toLowerCase().includes(f.name.toLowerCase()));
+const addTx=(flowId,income,amount,note)=>state.txns.unshift({id:state.nid++,flowId,income,amount,note,time:Date.now()});
+function deduct(f,amount,note){
+  const b=bal(f.id);
+  if(amount>b){state.message=`${f.name} has only ${fmt(b)}. Nothing was saved.`;return}
+  addTx(f.id,false,amount,note);
+  state.message=`Deducted ${fmt(amount)}${note?` (${note})`:""} from ${f.name}. Balance ${fmt(b-amount)}.`;
+}
+function handle(text){
+  text=text.trim();if(!text)return;state.heard=text;
+  if(state.pending){
+    const lower=text.toLowerCase();
+    if(lower.includes("cancel")){state.pending=null;state.message="Cancelled.";return}
+    if(parse(text).k==="unknown"){
+      const f=state.flows.find(x=>lower.includes(x.name.toLowerCase()));
+      if(f){const p=state.pending;state.pending=null;deduct(f,p.amount,p.note);return}
+      state.message=`Say one of: ${state.flows.map(x=>x.name).join(", ")}, or say cancel.`;return;
+    }
+    state.pending=null;
+  }
+  const c=parse(text);
+  if(c.k==="unknown"){state.message=c.reason;return}
+  if(c.k==="income"){
+    let f=state.flows.find(x=>x.name.toLowerCase()===c.name.toLowerCase());const isNew=!f;
+    if(!f){f={id:state.nid++,name:c.name};state.flows.push(f);state.flows.sort((a,b)=>a.name.localeCompare(b.name))}
+    addTx(f.id,true,c.amount,"Credit");
+    state.message=isNew?`New flow created: ${f.name}. Credited ${fmt(c.amount)}. Balance ${fmt(bal(f.id))}.`:`Credited ${fmt(c.amount)} to ${f.name}. Balance ${fmt(bal(f.id))}.`;
+    return;
+  }
+  if(c.k==="expense"){
+    if(c.flow){const f=findFlow(c.flow);if(!f){state.message=`No flow named ${c.flow}.`;return}deduct(f,c.amount,c.note);return}
+    if(state.flows.length===0){state.message="Add income first, for example: credit salary 50000";return}
+    if(state.flows.length===1){deduct(state.flows[0],c.amount,c.note);return}
+    state.pending={amount:c.amount,note:c.note};state.message="Deduct from which flow?";return;
+  }
+  if(c.k==="balance"){
+    if(!c.name){
+      if(!state.flows.length){state.message="No flows yet. Try: credit salary 50000";return}
+      const total=state.flows.reduce((a,f)=>a+bal(f.id),0);
+      state.message=`Overall ${fmt(total)}\n`+state.flows.map(f=>`${f.name}: ${fmt(bal(f.id))}`).join("\n");
+    }else{
+      const f=findFlow(c.name);if(!f){state.message=`No flow named ${c.name}.`;return}
+      state.message=`${f.name}: ${fmt(bal(f.id))}`;state.openId=f.id;
+    }
+  }
+}
+//LOGIC_END
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PAL=[["#7c3aed","#c084fc"],["#0284c7","#38bdf8"],["#ea580c","#fdba74"],["#059669","#6ee7b7"],["#db2777","#f9a8d4"],["#ca8a04","#fde047"]];
+let cmap={},feed=[],newId=null,lastTotal=0,done={};
+const col=f=>cmap[f.id]||(cmap[f.id]=PAL[Object.keys(cmap).length%PAL.length]);
+const grad=f=>`linear-gradient(135deg,${col(f)[0]},${col(f)[1]})`;
+const when=t=>new Date(t).toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+const up='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+const down='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>';
+function txRow(t,withFlow){
+  const f=state.flows.find(x=>x.id===t.flowId);
+  return `<div class="tx"><div class="ico ${t.income?"i":"o"}">${t.income?up:down}</div><div class="t">${esc(t.note||(t.income?"Credit":"Expense"))}<small>${withFlow&&f?`<span class="dot" style="background:${col(f)[0]}"></span>${esc(f.name)} · `:""}${when(t.time)}</small></div><b class="${t.income?"in":"out"}">${t.income?"+":"-"}${fmt(t.amount)}</b></div>`;
+}
+function donut(){
+  const items=state.flows.map(f=>({f,v:Math.max(bal(f.id),0)})).filter(x=>x.v>0);
+  const tot=items.reduce((a,x)=>a+x.v,0);const R=54,C=2*Math.PI*R;let off=0;
+  const segs=items.map(x=>{const len=x.v/tot*C;const s=`<circle class="seg" cx="70" cy="70" r="${R}" fill="none" stroke="${col(x.f)[0]}" stroke-width="18" stroke-dasharray="${Math.max(len-2,.1)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)" data-a="open" data-id="${x.f.id}"><title>${esc(x.f.name)} ${fmt(x.v)}</title></circle>`;off+=len;return s}).join("");
+  return `<div class="donut"><svg width="190" height="190" viewBox="0 0 140 140"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--bd)" stroke-width="18"/>${segs}<text x="70" y="66" text-anchor="middle" font-size="9" fill="var(--sec)">Total</text><text x="70" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">${fmt(state.flows.reduce((a,f)=>a+bal(f.id),0))}</text></svg></div>`;
+}
+function feedHtml(){
+  const last=feed.slice(-5);
+  if(!last.length)return "";
+  const bubbles=last.map((m,i)=>{
+    const isNew=i>=last.length-2?" new":"";
+    return m.u!==undefined?`<div class="bub u${isNew}">${esc(m.u)}</div>`:`<div class="bub a${isNew}">${esc(m.a)}</div>`;
+  }).join("");
+  let chips="";
+  if(state.pending){
+    const p=state.pending;
+    chips=`<div class="chips" style="margin-top:2px">${state.flows.map(f=>`<button class="chip c" style="background:${grad(f)}" data-a="pick" data-id="${f.id}">${esc(f.name)} · ${fmt(bal(f.id))}</button>`).join("")}<button class="chip" data-a="cancel">Cancel</button></div>`;
+  }
+  return `<div><div class="top" style="margin-bottom:8px"><h2>Assistant</h2></div><div class="chat">${bubbles}${chips}</div></div>`;
+}
+function render(){
+  const total=state.flows.reduce((a,f)=>a+bal(f.id),0);
+  const maxPos=state.flows.reduce((a,f)=>a+Math.max(bal(f.id),0),0)||1;
+  const hero=`<div class="hero" id="hero"><div class="lbl">Total balance</div><div class="big" id="bigtotal">${fmt(total)}</div><div class="share">${state.flows.map(f=>`<i style="width:${Math.max(bal(f.id),0)/maxPos*100}%;background:${col(f)[1]}"></i>`).join("")}</div><div class="lbl" style="margin-top:8px">${state.flows.length} flow${state.flows.length===1?"":"s"}</div></div>`;
+  let h="";
+  if(state.tab===0){
+    h=`<div class="top"><span class="logo">Voice Expense</span><span class="sub">Offline demo</span></div>${hero}`;
+    if(!state.flows.length){
+      h+=`<div class="empty"><b>Say hello to your money</b><p class="sub">Tap the mic and say<br>"credit salary 50000"</p></div>`;
+    }else{
+      h+=`<div><div class="top" style="margin-bottom:8px"><h2>Your flows</h2><span class="sub">Tap to open</span></div><div class="car">${state.flows.map(f=>{
+        const inn=sum(f.id,true),out=sum(f.id,false);const pct=inn?Math.min(out/inn*100,100):0;
+        return `<button class="fc${f.id===newId?" pop":""}" style="background:${grad(f)}" data-a="open" data-id="${f.id}"><div class="av">${esc(f.name[0])}</div><div class="nm">${esc(f.name)}</div><div class="bl">${fmt(bal(f.id))}</div><div class="bar"><i style="width:${100-pct}%"></i></div><small>In ${fmt(inn)} · Out ${fmt(out)}</small></button>`;
+      }).join("")}<button class="fc add" data-a="mic"><b style="font-size:26px">+</b>Say a name and amount to add a flow</button></div></div>`;
+    }
+    h+=feedHtml();
+    if(state.txns.length)h+=`<div><div class="top" style="margin-bottom:8px"><h2>Recent</h2></div>${state.txns.slice(0,5).map(t=>txRow(t,true)).join("")}</div>`;
+  }else{
+    h=`<div class="top"><span class="logo">All flows</span><span class="sub">Tap a flow to expand</span></div>`;
+    h+=state.flows.length?donut():`<div class="empty"><b>No flows yet</b><p class="sub">Add one by voice to see the chart.</p></div>`;
+    if(state.message)h+=`<div class="bub a" style="max-width:100%">${esc(state.message)}</div>`;
+    if(state.pending)h+=`<div class="chips">${state.flows.map(f=>`<button class="chip c" style="background:${grad(f)}" data-a="pick" data-id="${f.id}">${esc(f.name)} · ${fmt(bal(f.id))}</button>`).join("")}<button class="chip" data-a="cancel">Cancel</button></div>`;
+    h+=state.flows.map(f=>{
+      const o=state.expanded[f.id];
+      return `<div class="acc${f.id===newId?" pop":""}"><button data-a="toggle" data-id="${f.id}"><span class="av" style="background:${grad(f)}">${esc(f.name[0])}</span><span style="flex:1"><b>${esc(f.name)}</b><span class="sub" style="display:block">In ${fmt(sum(f.id,true))} · Out ${fmt(sum(f.id,false))}</span></span><b>${fmt(bal(f.id))}</b><span style="color:var(--sec)">${o?"&#9650;":"&#9660;"}</span></button>${o?`<div class="body">${state.txns.filter(t=>t.flowId===f.id).map(t=>txRow(t,false)).join("")}<button class="chip" style="margin-top:10px" data-a="open" data-id="${f.id}">Full details</button></div>`:""}</div>`;
+    }).join("");
+  }
+  $("screen").innerHTML=h;
+  $("t0").className=state.tab===0?"a":"";$("t1").className=state.tab===1?"a":"";
+  $("t0").innerHTML='<span class="pill"></span>Home';$("t1").innerHTML='<span class="pill"></span>Flows';
+  const sg=state.flows.length?["tea expense 10","balance","sister 2000","spent 50 on lunch from salary"]:["credit salary 50000","brother send 1000"];
+  $("sugg").innerHTML=sg.map(s=>`<button class="chip" data-cmd="${s}">${s}</button>`).join("");
+  renderSheet();
+  const el=$("bigtotal");
+  if(el&&lastTotal!==total){
+    const from=lastTotal,t0=performance.now();
+    (function step(t){const p=Math.min((t-t0)/600,1);el.textContent=fmt(from+(total-from)*p);if(p<1)requestAnimationFrame(step)})(t0);
+    $("hero").classList.add("flash");
+  }
+  lastTotal=total;
+  renderSteps();
+}
+function renderSheet(){
+  const f=state.flows.find(x=>x.id===state.openId);
+  $("sheetbg").classList.toggle("on",!!f);$("sheet").classList.toggle("on",!!f);
+  if(!f)return;
+  const inn=sum(f.id,true),out=sum(f.id,false);
+  $("sheet").innerHTML=`<div class="sh-head" style="background:${grad(f)}"><div class="top"><span style="opacity:.9">${esc(f.name)}</span><button class="chip" style="background:rgba(255,255,255,.25);color:#fff" data-a="close">Close</button></div><div class="big">${fmt(bal(f.id))}</div><div style="opacity:.9;font-size:13px">Current balance</div></div>
+  <div class="sh-body"><div class="stats"><div class="stat"><span class="sub">Received</span><br><b class="in">${fmt(inn)}</b></div><div class="stat"><span class="sub">Spent</span><br><b class="out">${fmt(out)}</b></div></div>
+  <div class="chips"><button class="chip" data-a="fill" data-text="credit ${esc(f.name)} ">+ Add credit</button><button class="chip" data-a="fill" data-text="spent  from ${esc(f.name)}">- Add expense</button></div>
+  <h2>Transactions</h2><div>${state.txns.filter(t=>t.flowId===f.id).map(t=>txRow(t,false)).join("")||'<p class="sub">Nothing yet.</p>'}</div></div>`;
+}
+const steps=[["credit salary 50000","Creates the Salary flow"],["tea expense 10","One flow: deducts directly"],["brother send 1000","Creates the Brother flow"],["petrol expense 200","Asks which flow, tap Brother"],["balance","Overall plus every flow"],["brother balance","Opens Brother's details"],["sister 2000","Creates a new flow"],["spent 99999 on rent from salary","Refused: not enough balance"]];
+function renderSteps(){
+  $("steps").innerHTML=steps.map((s,i)=>`<li><button class="${done[i]?"done":""}" data-step="${i}"><span class="n">${done[i]?"&#10003;":i+1}</span><span>${s[0]}<small>${s[1]}</small></span></button></li>`).join("");
+}
+let toastT;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
+function run(text){
+  text=text.trim();if(!text)return;
+  const had=new Set(state.flows.map(f=>f.id));
+  feed.push({u:text});handle(text);feed.push({a:state.message});
+  newId=(state.flows.find(f=>!had.has(f.id))||{}).id||null;
+  render();newId=null;
+  if(state.tab!==0||state.openId)toast(state.message.split("\n")[0]);
+  const s=$("screen");if(state.tab===0)s.scrollTop=0;
+}
+$("phone").addEventListener("click",e=>{
+  const el=e.target.closest("[data-a]");
+  const cmd=e.target.closest("[data-cmd]");
+  if(cmd){state.openId=null;run(cmd.dataset.cmd);return}
+  if(!el)return;
+  const id=+el.dataset.id;
+  switch(el.dataset.a){
+    case"open":state.openId=id;break;
+    case"close":state.openId=null;break;
+    case"toggle":state.expanded[id]=!state.expanded[id];break;
+    case"pick":{const f=state.flows.find(x=>x.id===id);const p=state.pending;state.pending=null;deduct(f,p.amount,p.note);feed.push({u:f.name});feed.push({a:state.message});toast(state.message);break}
+    case"cancel":state.pending=null;state.message="Cancelled.";feed.push({a:"Cancelled."});break;
+    case"fill":state.openId=null;render();$("inp").value=el.dataset.text;$("inp").focus();return;
+    case"mic":listen();return;
+  }
+  render();
+});
+$("sheetbg").onclick=()=>{state.openId=null;render()};
+$("t0").onclick=()=>{state.tab=0;state.openId=null;render()};
+$("t1").onclick=()=>{state.tab=1;state.openId=null;render()};
+function submit(){const v=$("inp").value;if(v.trim()){$("inp").value="";state.openId=null;run(v)}}
+$("send").onclick=submit;
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+let rec=null;
+function stopListen(){$("listen").classList.remove("on");if(rec){try{rec.abort()}catch(e){}rec=null}}
+function listen(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("Speech isn't available here. Type your entry instead.");$("inp").focus();return}
+  try{
+    rec=new SR();rec.lang="en-US";rec.interimResults=true;
+    $("lt").textContent="Listening...";$("listen").classList.add("on");
+    rec.onresult=e=>{let tx="";for(const r of e.results)tx+=r[0].transcript;$("lt").textContent=tx;
+      if(e.results[e.results.length-1].isFinal){const f=tx;stopListen();state.openId=null;run(f)}};
+    rec.onerror=e=>{stopListen();toast("Mic error: "+e.error+". Type your entry instead.")};
+    rec.onend=()=>{$("listen").classList.remove("on")};
+    rec.start();
+  }catch(err){stopListen();toast("Couldn't start the mic. Type your entry instead.")}
+}
+$("mic").onclick=listen;$("lstop").onclick=stopListen;
+$("steps").addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(!b)return;const i=+b.dataset.step;state.openId=null;state.tab=0;done[i]=true;run(steps[i][0])});
+$("reset").onclick=()=>{Object.assign(state,{flows:[],txns:[],pending:null,message:null,heard:null,openId:null,tab:0,nid:1,expanded:{}});cmap={};feed=[];done={};lastTotal=0;render()};
+render();
+</script></body></html>
